@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync)",
+      "Bash(uv lock --check)",
+      "Bash(uv run pytest:*)",
+      "Bash(uv run caller doctor)",
+      "Bash(uv run caller --help)",
+      "Bash(uv pip compile:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(~/.caller/.env)",
+      "Read(**/.env)"
+    ]
+  }
+}

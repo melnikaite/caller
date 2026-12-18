@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>caller — UI mockup</title>
+<style>
+/* ================================================================
+   Tokens — one definition each; light-dark() follows color-scheme,
+   which follows prefers-color-scheme. Copy this block as-is.
+   ================================================================ */
+:root {
+  color-scheme: light dark;
+
+  --bg:            light-dark(#fafaf9, #0f0f11);
+  --surface:       light-dark(#ffffff, #17171a);
+  --surface-2:     light-dark(#f3f3f1, #1f1f23);
+  --border:        light-dark(#e8e7e4, #2a2a30);
+  --border-strong: light-dark(#d4d3cf, #3b3b43);
+
+  --text:   light-dark(#1a1a1e, #ededf0);
+  --text-2: light-dark(#5b5b64, #a5a5af);
+  --text-3: light-dark(#8e8e96, #70707b);
+
+  --accent: light-dark(#2f5fd0, #7c9cff);
+  --callee: light-dark(#2f5fd0, #7c9cff);
+  --bot:    light-dark(#7444d6, #b39cff);
+  --you:    light-dark(#0f8a7e, #3dd3bf);
+
+  --ask:        light-dark(#9a5b00, #f2b84b);
+  --ask-bg:     light-dark(#fff8ea, #231b0d);
+  --ask-border: light-dark(#efcd8c, #5a4415);
+
+  --ok:        light-dark(#16a34a, #2fbf68);
+  --ok-bg:     light-dark(#effaf3, #0f2117);
+  --ok-border: light-dark(#bfe6cd, #1f4a2f);
+  --danger:    light-dark(#d92d2d, #ff6b6b);
+  --danger-bg: light-dark(#fdf1f1, #2a1515);
+  --warn:      light-dark(#a15c00, #f0b04a);
+  --warn-bg:   light-dark(#fff6e6, #241b0c);
+  --revise:    light-dark(#fff0bf, #3b3214);
+
+  --on-color: #ffffff;
+  --shadow-c: light-dark(rgb(20 20 30 / .07), rgb(0 0 0 / .45));
+  --shadow:   0 1px 2px var(--shadow-c), 0 8px 24px var(--shadow-c);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-tr: 17px;
+  --fs-orig: 13.5px;
+  --fs-ui: 14px;
+  --fs-small: 12.5px;
+  --fs-label: 11.5px;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --gutter: 76px;
+  --rail-w: 300px;
+}
+
+/* ================================================================
+   Base
+   ================================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--fs-ui)/1.45 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-2); }
+.icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon--fill { fill: currentColor; stroke: none; }
+.icon--hangup { transform: rotate(135deg); }
+
+kbd {
+  font: 500 11px/1 var(--font-mono);
+  padding: 3px 5px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  opacity: .6;
+}
+
+/* ================================================================
+   Buttons, inputs, chips, badges, notices
+   ================================================================ */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 34px; padding: 0 14px;
+  border: 1px solid var(--border-strong); border-radius: 8px;
+  background: var(--surface); color: var(--text);
+  font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: var(--surface-2); text-decoration: none; }
+.btn--primary { background: var(--text); color: var(--bg); border-color: transparent; }
+.btn--primary:hover { background: var(--text); opacity: .9; }
+.btn--ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn--call, .btn--danger { color: var(--on-color); border-color: transparent; }
+.btn--call { background: var(--ok); }
+.btn--call:hover { background: var(--ok); filter: brightness(1.05); }
+.btn--danger { background: var(--danger); }
+.btn--danger:hover { background: var(--danger); filter: brightness(1.05); }
+.btn--lg { height: 46px; font-size: 15px; width: 100%; justify-content: center; border-radius: var(--radius); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn--emphasis { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 25%, transparent); }
+
+.input, .textarea {
+  width: 100%;
+  font: inherit; font-size: 15px; color: var(--text);
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: 8px;
+}
+.input:focus, .textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.input--number { font-family: var(--font-mono); font-size: 18px; letter-spacing: .02em; }
+.input--sm { font-size: 14px; padding: 7px 10px; }
+.textarea { min-height: 150px; line-height: 1.55; resize: vertical; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 9px;
+  font-size: 12px; font-weight: 500; color: var(--text-2);
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface);
+  white-space: nowrap;
+}
+.chip--ok { color: var(--ok); border-color: var(--ok-border); background: var(--ok-bg); }
+.chip--warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); background: var(--warn-bg); }
+.chip--ask { color: var(--ask); border-color: var(--ask-border); background: var(--ask-bg); }
+
+.badge { font-size: var(--fs-label); font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: var(--surface-2); color: var(--text-2); }
+.badge--ok { background: var(--ok-bg); color: var(--ok); }
+.badge--warn { background: var(--warn-bg); color: var(--warn); }
+.badge--danger { background: var(--danger-bg); color: var(--danger); }
+
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); flex: none; }
+.dot--ok { background: var(--ok); }
+.dot--warn { background: var(--warn); }
+.dot--danger { background: var(--danger); }
+
+.notice {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 13.5px; line-height: 1.5;
+  border: 1px solid var(--border); background: var(--surface-2);
+}
+.notice .icon { margin-top: 2px; }
+.notice-title { font-weight: 600; }
+.notice-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.notice--danger { background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+.notice--danger > .icon { color: var(--danger); }
+.notice--warn { background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.notice--warn > .icon { color: var(--warn); }
+
+/* Mic / audio level meter */
+.meter { display: inline-flex; align-items: center; gap: 2px; height: 16px; }
+.meter i { width: 3px; height: var(--h, 3px); border-radius: 2px; background: var(--you); opacity: .9; }
+.meter.is-idle i { height: 3px; opacity: .45; }
+.meter.is-active i { animation: meter .9s ease-in-out infinite alternate; }
+.meter.is-active i:nth-child(2) { animation-delay: -.3s; }
+.meter.is-active i:nth-child(3) { animation-delay: -.6s; }
+.meter.is-active i:nth-child(4) { animation-delay: -.15s; }
+.meter.is-active i:nth-child(5) { animation-delay: -.45s; }
+@keyframes meter { from { height: 3px; } to { height: var(--h, 14px); } }
+
+/* ================================================================
+   App chrome
+   ================================================================ */
+.app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.topbar {
+  display: flex; align-items: center; gap: 20px;
+  height: 48px; padding: 0 20px; flex: none;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; letter-spacing: -.02em; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.brand .icon { color: var(--ok); }
+.nav { display: flex; gap: 2px; }
+.nav a { color: var(--text-2); padding: 6px 10px; border-radius: var(--radius-sm); font-weight: 500; }
+.nav a:hover { text-decoration: none; background: var(--surface-2); }
+.nav a[aria-current="page"] { color: var(--text); background: var(--surface-2); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.live-pill {
+  display: none; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px; border-radius: 999px;
+  background: var(--danger-bg); color: var(--danger); font-weight: 600; font-size: 12.5px;
+}
+body[data-live] .live-pill { display: inline-flex; }
+.service-status { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: var(--fs-small); }
+.view { flex: 1; min-height: 0; overflow: auto; }
+
+/* ================================================================
+   Page layouts (forms, history)
+   ================================================================ */
+.page { max-width: 640px; margin: 0 auto; padding: 40px 24px 72px; }
+.page--wide { max-width: 880px; }
+.page-title { font-size: 22px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 24px; }
+.page-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.page-head .page-title { margin: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+.field-label { font-size: var(--fs-small); font-weight: 600; color: var(--text-2); }
+.field-hint { font-size: var(--fs-small); color: var(--text-3); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* Pre-call check */
+.precheck { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.precheck-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.precheck-title { font-weight: 600; }
+.precheck-status { margin-left: auto; font-size: var(--fs-small); color: var(--text-3); }
+.precheck-list { list-style: none; margin: 0; padding: 0; }
+.precheck-item { padding: 14px 16px; display: grid; gap: 8px; }
+.precheck-item + .precheck-item { border-top: 1px solid var(--border); }
+.precheck-q { font-size: 15px; font-weight: 500; margin: 0; }
+.precheck-why { font-size: 13px; color: var(--text-2); margin: 0; }
+.precheck-answer { display: flex; gap: 8px; align-items: center; }
+.precheck-answer .input { flex: 1; }
+.precheck-item.is-deferred .precheck-q { color: var(--text-2); }
+.precheck-item.is-done .precheck-q { color: var(--text-2); }
+.precheck-foot { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface-2); }
+.precheck-foot .field-label { width: 100%; }
+.precheck-empty { padding: 14px 16px; color: var(--text-2); }
+
+.preflight { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0 16px; font-size: var(--fs-small); color: var(--text-2); }
+.preflight-item { display: inline-flex; align-items: center; gap: 6px; }
+.preflight-item .icon { width: 14px; height: 14px; }
+
+.prev-call {
+  border: 1px solid var(--border); border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-sm); background: var(--surface);
+  padding: 12px 16px; margin-bottom: 20px;
+}
+.prev-call-head { display: flex; gap: 10px; align-items: center; font-size: var(--fs-small); color: var(--text-2); margin-bottom: 6px; }
+.prev-call-head a { margin-left: auto; }
+.prev-call p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+
+/* ================================================================
+   Live call
+   ================================================================ */
+.live { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+
+.call-header {
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 24px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+.status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); }
+.status--ringing .status-dot { animation: pulse 1.4s ease-in-out infinite; }
+.status--live .status-dot { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent); }
+.status--ended { color: var(--text-2); }
+.status--failed { color: var(--danger); }
+.status--failed .status-dot { background: var(--danger); }
+@keyframes pulse { 50% { opacity: .3; } }
+.call-timer { font: 500 15px var(--font-mono); font-variant-numeric: tabular-nums; }
+.call-cost { font: 13px var(--font-mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.call-number { margin-left: auto; font: 14px var(--font-mono); color: var(--text-2); }
+
+.live-main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--rail-w); }
+.live-column { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.live-banner { padding: 12px 24px 0; }
+.live-banner .notice { max-width: calc(720px + var(--gutter)); margin: 0 auto; }
+
+/* Transcript — shared by live and detail */
+.transcript { overflow-y: auto; padding: 20px 24px 24px; scroll-behavior: smooth; }
+.transcript-inner { max-width: calc(720px + var(--gutter)); margin: 0 auto; }
+.transcript-hint { text-align: center; color: var(--text-3); font-size: 13px; margin: 32px auto; max-width: 420px; }
+
+.line {
+  display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); column-gap: 16px;
+  padding: 3px 0;
+}
+.line:not(.is-cont) { margin-top: 12px; }
+.line:first-child { margin-top: 0; }
+.line-meta { display: flex; flex-direction: column; align-items: flex-end; padding-top: 3px; text-align: right; }
+.line.is-cont .speaker { display: none; }
+.speaker { font-size: 12px; font-weight: 600; color: var(--speaker, var(--text-3)); }
+.line-meta time, .line-meta .ts { font: 11px var(--font-mono); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.line--callee { --speaker: var(--callee); }
+.line--bot    { --speaker: var(--bot); }
+.line--you    { --speaker: var(--you); }
+.line-body { min-width: 0; }
+.tr { margin: 0; font-size: var(--fs-tr); line-height: 1.5; max-width: 66ch; text-wrap: pretty; }
+.orig { margin: 2px 0 0; font-size: var(--fs-orig); line-height: 1.45; color: var(--text-3); max-width: 80ch; }
+.tr.is-partial { color: var(--text-2); }
+.is-partial::after {
+  content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 3px;
+  vertical-align: -.15em; background: currentColor; animation: caret 1s steps(2, start) infinite;
+}
+@keyframes caret { to { visibility: hidden; } }
+.pending { display: inline-flex; gap: 4px; align-items: center; height: 1.5em; }
+.pending i { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); animation: pend 1.2s ease-in-out infinite; }
+.pending i:nth-child(2) { animation-delay: .15s; }
+.pending i:nth-child(3) { animation-delay: .3s; }
+@keyframes pend { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.cutoff { color: var(--text-3); font-size: 13px; white-space: nowrap; }
+.line.is-revised .line-body { animation: revise .8s ease-out; border-radius: 4px; }
+@keyframes revise { from { background: var(--revise); } to { background: transparent; } }
+
+/* Event rows: status, consent, tool calls */
+.line--event { margin-top: 10px; }
+.line--event + .line--event { margin-top: 2px; }
+.event { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-small); color: var(--text-3); padding-top: 1px; }
+.event .icon { width: 13px; height: 13px; }
+.event code { font: 12px var(--font-mono); }
+.line--event.is-ask .event { color: var(--ask); font-weight: 500; }
+.line--event.is-error .event { color: var(--danger); }
+
+/* Your speech + handoff receipt */
+.handoff {
+  display: inline-grid; gap: 2px; margin-top: 6px; padding: 6px 10px;
+  background: var(--ok-bg); border: 1px solid var(--ok-border); border-radius: var(--radius-sm);
+}
+.handoff-label { display: flex; align-items: center; gap: 5px; font-size: var(--fs-label); font-weight: 600; color: var(--ok); }
+.handoff-label .icon { width: 12px; height: 12px; stroke-width: 2.4; }
+.handoff-orig { margin: 0; font-size: var(--fs-orig); line-height: 1.45; }
+.line--you.is-not-passed .tr { color: var(--text-3); }
+.not-passed { margin: 2px 0 0; font-size: 12px; color: var(--text-3); }
+
+/* Jump-to-latest pill, shown when the owner scrolled up:
+   <button class="new-lines">↓ New lines <kbd>End</kbd></button> */
+.new-lines {
+  position: sticky; bottom: 12px; display: flex; margin: 0 auto; align-items: center; gap: 6px;
+  height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border-strong);
+  background: var(--surface); box-shadow: var(--shadow); font: inherit; font-size: 12.5px; color: var(--text);
+}
+
+/* Rail */
+.rail {
+  min-height: 0; overflow-y: auto;
+  border-left: 1px solid var(--border); background: var(--surface);
+  padding: 20px; display: flex; flex-direction: column; gap: 24px;
+}
+.rail-title { margin: 0 0 8px; font-size: var(--fs-label); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); }
+.rail-task { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-2); white-space: pre-line; }
+.rail-task.is-clamped { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fact { font-size: 13.5px; line-height: 1.4; }
+.fact-orig { display: block; font-size: 12px; color: var(--text-3); }
+.fact-src { display: block; font-size: 11px; color: var(--text-3); font-family: var(--font-mono); margin-top: 1px; }
+.fact.is-new { animation: revise 1.2s ease-out; border-radius: 4px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 13px; }
+.kv dt { color: var(--text-3); }
+.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Dock */
+.dock { padding: 12px 24px 14px; background: var(--surface); border-top: 1px solid var(--border); }
+.dock-inner { max-width: calc(720px + var(--gutter)); margin: 0 auto; }
+.dock-bar { display: flex; align-items: center; gap: 20px; }
+.mic { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.icon-btn {
+  width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer;
+}
+.mic.is-on .icon-btn { color: var(--you); border-color: color-mix(in srgb, var(--you) 45%, transparent); }
+.mic.is-muted .icon-btn, .mic.is-lost .icon-btn { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.mic-state { font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mic.is-lost .mic-state { color: var(--danger); }
+.voices { display: flex; align-items: center; gap: 16px; flex: none; }
+.voice { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+.voice input[type="range"] { width: 76px; accent-color: var(--text-2); }
+.toggle { height: 30px; padding: 0 10px; font-size: 12.5px; }
+.toggle[aria-pressed="true"] { background: var(--surface-2); color: var(--danger); }
+
+/* Ask card — the only loud element on the live screen */
+.ask-card {
+  position: relative; overflow: hidden; margin-bottom: 12px;
+  padding: 16px 18px 12px;
+  background: var(--ask-bg); border: 1px solid var(--ask-border); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: rise .25s ease-out;
+}
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+.ask-timer { position: absolute; inset: 0 0 auto 0; height: 3px; background: color-mix(in srgb, var(--ask) 15%, transparent); }
+.ask-timer-bar { height: 100%; width: var(--left, 100%); background: var(--ask); transition: width 1s linear; }
+.ask-head { display: flex; align-items: center; gap: 10px; }
+.ask-label { font-size: var(--fs-label); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ask); }
+.ask-countdown { margin-left: auto; font-size: 12.5px; color: var(--text-2); }
+.ask-countdown .num { color: var(--text); }
+.ask-question { margin: 6px 0 12px; font-size: 20px; line-height: 1.35; font-weight: 500; text-wrap: pretty; }
+.ask-mic { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--ask-border); font-size: 13px; color: var(--text-2); }
+.ask-partial { color: var(--text); font-size: 15px; }
+.ask-card.is-resolved { background: var(--ok-bg); border-color: var(--ok-border); box-shadow: none; }
+.ask-card.is-resolved .ask-label { color: var(--ok); }
+.ask-card.is-resolved .ask-question { font-size: 15px; color: var(--text-2); margin-bottom: 8px; }
+.ask-card.is-resolved .ask-mic { border-top-color: var(--ok-border); }
+.ask-card.is-expired { background: var(--surface-2); border-color: var(--border); box-shadow: none; }
+.ask-card.is-expired .ask-label { color: var(--text-2); }
+
+/* After-call card (ended / failed) */
+.after-call { padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.after-call-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.after-call-title { font-weight: 600; }
+.after-call-summary { margin: 0 0 14px; font-size: 15px; line-height: 1.55; }
+.after-call-actions { display: flex; gap: 8px; }
+.after-call.is-generating .after-call-summary { color: transparent; border-radius: 4px; background: linear-gradient(90deg, var(--surface-2), var(--border), var(--surface-2)) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ================================================================
+   History + detail
+   ================================================================ */
+.search { position: relative; margin-left: auto; width: 260px; }
+.search .icon { position: absolute; left: 10px; top: 50%; translate: 0 -50%; color: var(--text-3); }
+.search .input { padding-left: 32px; font-size: 13.5px; height: 34px; }
+.search kbd { position: absolute; right: 8px; top: 50%; translate: 0 -50%; }
+
+.call-list { list-style: none; margin: 0; padding: 0; }
+.day-label { padding: 22px 0 6px; font-size: var(--fs-small); font-weight: 600; color: var(--text-3); }
+.call-row {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: start;
+  margin: 0 -12px; padding: 12px; border-radius: 8px; color: inherit;
+}
+.call-row:hover { background: var(--surface-2); text-decoration: none; }
+.call-list li:not(.day-label) + li:not(.day-label) { border-top: 1px solid var(--border); }
+.call-row-time { font: 13px var(--font-mono); color: var(--text-3); padding-top: 1px; }
+.call-row-title { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.call-row-title .num { color: var(--text-2); font-size: 13px; flex: none; }
+.call-row-task { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.call-row-summary { margin: 3px 0 0; color: var(--text-2); font-size: 13.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.call-row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.call-row-meta .num { font-size: 12.5px; color: var(--text-3); }
+.empty { text-align: center; padding: 72px 24px; color: var(--text-2); }
+.empty-title { font-size: 16px; font-weight: 600; color: var(--text); margin: 0 0 6px; }
+
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 40px; max-width: 1120px; margin: 0 auto; padding: 28px 24px 72px; }
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 13px; margin-bottom: 14px; }
+.detail-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+.detail-number { font: 600 22px var(--font-mono); letter-spacing: -.01em; margin: 0; }
+.detail-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 6px; font-size: 13px; color: var(--text-2); }
+.detail-head .btn { margin-left: auto; }
+.summary-card { padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: 15px; line-height: 1.55; margin-bottom: 16px; }
+.summary-card p { margin: 0; }
+.section-head { display: flex; align-items: center; gap: 12px; margin: 28px 0 12px; }
+.section-title { margin: 0; font-size: 15px; font-weight: 600; }
+.section-head .segmented { margin-left: auto; }
+
+.player { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.player-play { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--text); color: var(--bg); cursor: pointer; }
+.player-play .icon { width: 14px; height: 14px; margin-left: 2px; }
+.scrub { flex: 1; position: relative; height: 22px; display: flex; align-items: center; }
+.scrub-track { position: relative; width: 100%; height: 4px; border-radius: 2px; background: var(--border); }
+.scrub-fill { position: absolute; inset: 0 auto 0 0; width: var(--pos, 0%); border-radius: 2px; background: var(--text); }
+.scrub-knob { position: absolute; top: 50%; left: var(--pos, 0%); width: 12px; height: 12px; translate: -50% -50%; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 3px var(--surface); }
+.player-time { font: 12.5px var(--font-mono); color: var(--text-2); white-space: nowrap; }
+.player-foot { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; color: var(--text-3); }
+
+.segmented { display: inline-flex; padding: 2px; gap: 2px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+.segmented button { height: 26px; padding: 0 10px; font: inherit; font-size: 12.5px; color: var(--text-2); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px var(--shadow-c); font-weight: 500; }
+.segmented button:disabled { color: var(--text-3); text-decoration: line-through; cursor: not-allowed; }
+
+.detail .transcript { padding: 0; overflow: visible; }
+.detail .transcript-inner { max-width: none; margin: 0; }
+.line-meta a.ts:hover { color: var(--accent); }
+
+/* Setup (caller doctor) */
+.doctor { list-style: none; margin: 0 0 20px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.doctor-line { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 12px 16px; }
+.doctor-line + .doctor-line { border-top: 1px solid var(--border); }
+.doctor-mark { font-weight: 700; text-align: center; color: var(--text-3); }
+.doctor-line.is-ok .doctor-mark { color: var(--ok); }
+.doctor-line.is-fail .doctor-mark { color: var(--danger); }
+.doctor-line.is-unknown .doctor-mark { color: var(--warn); }
+.doctor-name { font-weight: 500; }
+.doctor-detail { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+.doctor-line.is-fail .doctor-detail { color: var(--text); }
+code { font: 12.5px var(--font-mono); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+
+@media (max-width: 1100px) {
+  .live-main { grid-template-columns: minmax(0, 1fr); }
+  .live-main .rail { display: none; }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .ask-timer-bar { transition: width 1s linear !important; }
+}
+
+/* ================================================================
+   Mockup-only switcher — not part of the app
+   ================================================================ */
+.mock-nav {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  padding: 6px 12px; font: 11.5px var(--font-mono);
+  background: repeating-linear-gradient(-45deg, var(--surface-2) 0 8px, var(--bg) 8px 16px);
+  border-bottom: 1px dashed var(--border-strong);
+}
+.mock-nav b { margin: 0 6px 0 10px; color: var(--text-3); font-weight: 600; }
+.mock-nav b:first-child { margin-left: 0; }
+.mock-nav button { font: inherit; padding: 3px 7px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer; }
+.mock-nav button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 9.3V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 5.1 2.1M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 11.2 5.6M12 18v3M3 3l18 18"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+</svg>
+
+<nav class="mock-nav" aria-label="Mockup states">
+  <b>New</b>
+  <button data-show="new">Pre-call check</button>
+  <button data-show="callback">Call back</button>
+  <button data-show="micdenied">Mic denied</button>
+  <button data-show="setup">Setup failing</button>
+  <b>Live</b>
+  <button data-show="ringing">Ringing</button>
+  <button data-show="live">In call</button>
+  <button data-show="ask">Question</button>
+  <button data-show="answered">Answered</button>
+  <button data-show="ended">Ended</button>
+  <button data-show="noanswer">No answer</button>
+  <button data-show="disconnected">OpenAI lost</button>
+  <b>History</b>
+  <button data-show="history">List</button>
+  <button data-show="empty">Empty</button>
+  <button data-show="detail">Detail</button>
+  <b>Theme</b>
+  <button data-theme="">Auto</button>
+  <button data-theme="light">Light</button>
+  <button data-theme="dark">Dark</button>
+</nav>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><svg class="icon"><use href="#i-phone"/></svg>caller</div>
+    <nav class="nav">
+      <a href="#new" data-nav="new">New call</a>
+      <a href="#history" data-nav="history">History</a>
+    </nav>
+    <div class="topbar-right">
+      <a class="live-pill" href="#live"><svg class="icon" style="width:10px;height:10px"><use href="#i-dot"/></svg>Live <span class="num">01:02</span></a>
+      <a class="service-status" href="#setup" title="caller doctor: all green, 2 min ago"><span class="dot dot--ok"></span>Services</a>
+    </div>
+  </header>
+
+  <main class="view">
+
+<!-- ============================================================
+     NEW CALL — pre-call check
+     ============================================================ -->
+<section class="screen" id="new" data-nav="new">
+  <div class="page">
+    <h1 class="page-title">New call</h1>
+
+    <div class="field">
+      <label class="field-label" for="n-number">Number</label>
+      <input class="input input--number" id="n-number" type="tel" value="+49 30 2345 678" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="n-task">Task</label>
+      <textarea class="textarea" id="n-task" lang="ru">Запишись к терапевту, доктору Вебер (Hausärztin). У меня уже две недели кашель.
+Подходит любой слот со вторника по четверг после 14:00.
+Страховка — Techniker Krankenkasse (gesetzlich).</textarea>
+      <span class="field-hint">Russian or German. Say what you want, what's acceptable, and any facts the bot may need.</span>
+    </div>
+
+    <div class="precheck">
+      <div class="precheck-head">
+        <span class="precheck-title">Before calling</span>
+        <span class="precheck-status">3 things the callee may ask</span>
+      </div>
+      <ul class="precheck-list" lang="ru">
+        <li class="precheck-item is-deferred">
+          <p class="precheck-q">Дата рождения?</p>
+          <p class="precheck-why">Практики почти всегда спрашивают её при записи нового пациента.</p>
+          <div class="precheck-answer">
+            <input class="input input--sm" placeholder="например, 12.03.1985">
+            <span class="chip chip--ask"><svg class="icon" style="width:13px;height:13px"><use href="#i-ask"/></svg>Bot will ask me</span>
+          </div>
+        </li>
+        <li class="precheck-item is-done">
+          <p class="precheck-q">Вы уже были пациентом этой практики?</p>
+          <div class="precheck-answer">
+            <input class="input input--sm" value="Нет, впервые">
+            <span class="chip chip--ok"><svg class="icon" style="width:12px;height:12px"><use href="#i-check"/></svg>Added</span>
+          </div>
+        </li>
+        <li class="precheck-item">
+          <p class="precheck-q">Куда прислать подтверждение?</p>
+          <p class="precheck-why">SMS на ваш номер или e-mail alexei@example.com.</p>
+          <div class="precheck-answer">
+            <input class="input input--sm" placeholder="SMS или e-mail">
+            <button class="btn btn--ghost">Ask me during the call</button>
+          </div>
+        </li>
+      </ul>
+      <div class="precheck-foot">
+        <span class="field-label">Facts passed with the task</span>
+        <span class="chip" lang="ru">Новый пациент</span>
+        <span class="chip" lang="ru">Звонит: Alexei Iwanow</span>
+      </div>
+    </div>
+
+    <div class="preflight">
+      <span class="preflight-item"><svg class="icon" style="color:var(--you)"><use href="#i-mic"/></svg>Mic ready <span class="meter is-active"><i style="--h:6px"></i><i style="--h:10px"></i><i style="--h:5px"></i></span></span>
+      <span class="preflight-item"><svg class="icon"><use href="#i-headphones"/></svg>Headphones on? The mic stays open during the call</span>
+      <span class="preflight-item"><span class="dot dot--ok"></span>Services ok</span>
+    </div>
+
+    <button class="btn btn--call btn--lg"><svg class="icon"><use href="#i-phone"/></svg>Call +49 30 2345 678 <kbd>⌘↩</kbd></button>
+  </div>
+</section>
+
+<!-- ============================================================
+     NEW CALL — Call back (prefilled from history)
+     ============================================================ -->
+<section class="screen" id="callback" data-nav="new" hidden>
+  <div class="page">
+    <h1 class="page-title">Call back</h1>
+
+    <div class="field">
+      <label class="field-label" for="c-number">Number</label>
+      <input class="input input--number" id="c-number" type="tel" value="+49 89 4455 660">
+    </div>
+
+    <div class="prev-call">
+      <div class="prev-call-head"><span class="badge badge--warn">Follow-up</span><span>Previous call · 16 Dec, 16:40 · 6:10</span><a href="#detail">Transcript</a></div>
+      <p lang="ru">Заявление в обработке. Не хватает справки о прописке (Meldebescheinigung). Обещали перезвонить до пятницы.</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="c-task">Task</label>
+      <textarea class="textarea" id="c-task" lang="ru">Мне перезвонили из Bürgeramt, я не успел ответить. Узнай, что хотели.
+Если нужна Meldebescheinigung — скажи, что пришлю её сегодня по e-mail, и спроси адрес.</textarea>
+      <span class="field-hint">The previous transcript and summary go to the bot as context: "Sie hatten mich gerade angerufen wegen …"</span>
+    </div>
+
+    <div class="precheck">
+      <div class="precheck-head">
+        <span class="precheck-title">Before calling</span>
+        <span class="precheck-status">Checking…</span>
+      </div>
+      <div class="precheck-empty" lang="ru">Всё необходимое есть.</div>
+    </div>
+
+    <div class="preflight">
+      <span class="preflight-item"><svg class="icon" style="color:var(--you)"><use href="#i-mic"/></svg>Mic ready</span>
+      <span class="preflight-item"><svg class="icon"><use href="#i-headphones"/></svg>Headphones on?</span>
+      <span class="preflight-item"><span class="dot dot--ok"></span>Services ok</span>
+    </div>
+    <button class="btn btn--call btn--lg"><svg class="icon"><use href="#i-phone"/></svg>Call +49 89 4455 660 <kbd>⌘↩</kbd></button>
+  </div>
+</section>
+
+<!-- ============================================================
+     NEW CALL — mic permission denied
+     ============================================================ -->
+<section class="screen" id="micdenied" data-nav="new" hidden>
+  <div class="page">
+    <h1 class="page-title">New call</h1>
+    <div class="notice notice--danger" style="margin-bottom:24px">
+      <svg class="icon"><use href="#i-mic-off"/></svg>
+      <div>
+        <div class="notice-title">Microphone blocked — you can't answer the bot by voice</div>
+        Click the icon left of the address bar → Microphone → Allow, then reload this page.
+        Without the mic every question from the bot ends in its fallback (callback or e-mail).
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Number</label>
+      <input class="input input--number" type="tel" value="+49 30 2345 678">
+    </div>
+    <div class="field">
+      <label class="field-label">Task</label>
+      <textarea class="textarea" lang="ru">Запишись к терапевту, доктору Вебер…</textarea>
+    </div>
+    <div class="preflight">
+      <span class="preflight-item" style="color:var(--danger)"><svg class="icon"><use href="#i-mic-off"/></svg>Mic blocked</span>
+      <span class="preflight-item"><span class="dot dot--ok"></span>Services ok</span>
+    </div>
+    <div class="stack">
+      <button class="btn btn--primary btn--lg">Reload and allow mic</button>
+      <button class="btn btn--ghost" style="align-self:center">Call without mic</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SETUP — caller doctor failing
+     ============================================================ -->
+<section class="screen" id="setup" data-nav="new" hidden>
+  <div class="page">
+    <h1 class="page-title">Setup incomplete</h1>
+    <p class="muted" style="margin:-12px 0 20px">Calls are disabled until every check passes. Same output as <code>caller doctor</code>; config lives in <code>~/.caller/.env</code>.</p>
+    <ul class="doctor">
+      <li class="doctor-line is-ok"><span class="doctor-mark">✓</span><div><div class="doctor-name">OpenAI key</div><p class="doctor-detail">Works · gpt-realtime-2.1-mini, gpt-realtime-translate, gpt-realtime-whisper available</p></div></li>
+      <li class="doctor-line is-fail"><span class="doctor-mark">✗</span><div><div class="doctor-name">Twilio caller ID</div><p class="doctor-detail"><span class="num">CALLER_ID</span> +49 151 0000 0000 is not in your verified caller IDs. Verify it in the <a href="#">Twilio console → Verified caller IDs</a>, then re-run.</p></div></li>
+      <li class="doctor-line is-unknown"><span class="doctor-mark">?</span><div><div class="doctor-name">Germany in Voice Geo Permissions</div><p class="doctor-detail">Can't be checked via the API. Open <a href="#">Geo permissions</a> and make sure Germany is ticked.</p></div></li>
+      <li class="doctor-line is-ok"><span class="doctor-mark">✓</span><div><div class="doctor-name">Twilio credentials</div><p class="doctor-detail">API key works</p></div></li>
+      <li class="doctor-line is-ok"><span class="doctor-mark">✓</span><div><div class="doctor-name">ngrok tunnel</div><p class="doctor-detail">Reachable from outside</p></div></li>
+    </ul>
+    <div style="display:flex;gap:8px"><button class="btn btn--primary">Re-run check</button><a class="btn btn--ghost" href="#history">History</a></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     LIVE — ringing
+     ============================================================ -->
+<section class="screen live" id="ringing" data-nav="" data-live hidden>
+  <header class="call-header">
+    <span class="status status--ringing"><span class="status-dot"></span>Ringing</span>
+    <span class="call-cost num">0:08</span>
+    <span class="call-number">+49 30 2345 678</span>
+    <button class="btn btn--danger"><svg class="icon icon--hangup"><use href="#i-phone"/></svg>Hang up <kbd>H</kbd></button>
+  </header>
+  <div class="live-main">
+    <div class="live-column">
+      <div></div>
+      <div class="transcript"><div class="transcript-inner">
+        <div class="line line--event"><div class="line-meta"><time>14:02</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-phone"/></svg>Dialing +49 30 2345 678</p></div></div>
+        <div class="line line--event"><div class="line-meta"><time>14:02</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-dot"/></svg>Ringing</p></div></div>
+        <p class="transcript-hint">The bot will introduce itself as an AI assistant and ask for consent to record. You'll hear it in Russian.</p>
+      </div></div>
+      <div class="dock"><div class="dock-inner"><div class="dock-bar">
+        <div class="mic is-on"><button class="icon-btn" aria-pressed="false" title="Mute mic (M)"><svg class="icon"><use href="#i-mic"/></svg></button><span class="meter is-idle"><i></i><i></i><i></i><i></i><i></i></span><span class="mic-state">Mic on — speak anytime to brief the bot</span></div>
+        <div class="voices">
+          <label class="voice">Callee <input type="range" value="100"></label>
+          <label class="voice">Bot <input type="range" value="60"></label>
+          <button class="btn toggle" aria-pressed="false"><svg class="icon"><use href="#i-volume"/></svg>Interpreter <kbd>I</kbd></button>
+        </div>
+      </div></div></div>
+    </div>
+    <aside class="rail">
+      <section><h2 class="rail-title">Task</h2><p class="rail-task is-clamped" lang="ru">Запишись к терапевту, доктору Вебер (Hausärztin). У меня уже две недели кашель.
+Подходит любой слот со вторника по четверг после 14:00.
+Страховка — Techniker Krankenkasse (gesetzlich).</p></section>
+      <section><h2 class="rail-title">Facts the bot has</h2><ul class="facts" lang="ru"><li class="fact">Новый пациент<span class="fact-src">before call</span></li></ul></section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================
+     LIVE — in call, streaming (German ahead of Russian)
+     ============================================================ -->
+<section class="screen live" id="live" data-nav="" data-live hidden>
+  <header class="call-header">
+    <span class="status status--live"><span class="status-dot"></span>In call</span>
+    <span class="call-timer">00:33</span>
+    <span class="call-cost" title="Twilio $0.02 · call model $0.03 · interpreter $0.04">≈ $0.09</span>
+    <span class="chip chip--ok"><svg class="icon" style="width:13px;height:13px"><use href="#i-rec"/></svg>Recording</span>
+    <span class="call-number">+49 30 2345 678</span>
+    <button class="btn btn--danger"><svg class="icon icon--hangup"><use href="#i-phone"/></svg>Hang up <kbd>H</kbd></button>
+  </header>
+  <div class="live-main">
+    <div class="live-column">
+      <div></div>
+      <div class="transcript"><div class="transcript-inner">
+        <div class="line line--event"><div class="line-meta"><time>00:00</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-phone"/></svg>Connected</p></div></div>
+
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>00:01</time></div><div class="line-body">
+          <p class="tr" lang="ru">Практика доктора Вебер, у телефона Зоммер, добрый день.</p>
+          <p class="orig" lang="de">Praxis Dr. Weber, Sommer am Apparat, guten Tag.</p></div></div>
+
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>00:04</time></div><div class="line-body">
+          <p class="tr" lang="ru">Добрый день! Я ИИ-ассистент и звоню от имени господина Алексея Иванова. Вы не против, если разговор будет записан?</p>
+          <p class="orig" lang="de">Guten Tag! Ich bin ein KI-Assistent und rufe im Auftrag von Herrn Alexei Iwanow an. Ist es in Ordnung, wenn das Gespräch aufgezeichnet wird?</p></div></div>
+
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>00:11</time></div><div class="line-body">
+          <p class="tr" lang="ru">Да, это нормально.</p>
+          <p class="orig" lang="de">Ja, das ist in Ordnung.</p></div></div>
+
+        <div class="line line--event"><div class="line-meta"><time>00:12</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-rec"/></svg>Recording consent: yes</p></div></div>
+
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>00:13</time></div><div class="line-body">
+          <p class="tr" lang="ru">Господин Иванов хотел бы записаться к доктору Вебер. У него уже две недели кашель. Лучше всего — со вторника по четверг после 14 часов.</p>
+          <p class="orig" lang="de">Herr Iwanow möchte gern einen Termin bei Frau Dr. Weber. Er hat seit zwei Wochen Husten. Am besten Dienstag bis Donnerstag ab 14 Uhr.</p></div></div>
+
+        <div class="line line--you"><div class="line-meta"><span class="speaker">You</span><time>00:21</time></div><div class="line-body">
+          <p class="tr" lang="ru">Скажи, что в среду утром я тоже могу.</p>
+          <div class="handoff"><span class="handoff-label"><svg class="icon"><use href="#i-check"/></svg>Passed to bot</span><p class="handoff-orig" lang="de">Herr Iwanow könnte auch am Mittwochvormittag kommen.</p></div></div></div>
+
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>00:23</time></div><div class="line-body">
+          <p class="tr" lang="ru">Господин Иванов уже наш пациент?</p>
+          <p class="orig" lang="de">Ist Herr Iwanow schon Patient bei uns?</p></div></div>
+
+        <div class="line line--bot is-revised"><div class="line-meta"><span class="speaker">Bot</span><time>00:26</time></div><div class="line-body">
+          <p class="tr" lang="ru">Нет, он придёт впервые. Кстати, в среду утром ему тоже удобно.</p>
+          <p class="orig" lang="de">Nein, er käme zum ersten Mal. Mittwochvormittag ginge übrigens auch.</p></div></div>
+
+        <!-- Streaming: German partial ahead, Russian partial one clause behind -->
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>00:31</time></div><div class="line-body">
+          <p class="tr is-partial" lang="ru">В среду, к сожалению, всё занято. В четверг</p>
+          <p class="orig is-partial" lang="de">Mittwoch ist leider voll. Donnerstag um halb vier hätte ich noch</p></div></div>
+      </div></div>
+      <div class="dock"><div class="dock-inner"><div class="dock-bar">
+        <div class="mic is-on"><button class="icon-btn" aria-pressed="false" title="Mute mic (M)"><svg class="icon"><use href="#i-mic"/></svg></button><span class="meter is-idle"><i></i><i></i><i></i><i></i><i></i></span><span class="mic-state">Mic on — speak anytime to brief the bot</span><kbd>M</kbd></div>
+        <div class="voices">
+          <label class="voice">Callee <input type="range" value="100"></label>
+          <label class="voice">Bot <input type="range" value="60"></label>
+          <button class="btn toggle" aria-pressed="false"><svg class="icon"><use href="#i-volume"/></svg>Interpreter <kbd>I</kbd></button>
+        </div>
+      </div></div></div>
+    </div>
+    <aside class="rail">
+      <section><h2 class="rail-title">Task</h2><p class="rail-task is-clamped" lang="ru">Запишись к терапевту, доктору Вебер (Hausärztin). У меня уже две недели кашель.
+Подходит любой слот со вторника по четверг после 14:00.
+Страховка — Techniker Krankenkasse (gesetzlich).</p><a href="#" style="font-size:12.5px">Show all</a></section>
+      <section><h2 class="rail-title">Facts the bot has</h2>
+        <ul class="facts" lang="ru">
+          <li class="fact">В среду утром тоже можно<span class="fact-orig" lang="de">Herr Iwanow könnte auch am Mittwochvormittag kommen.</span><span class="fact-src">you · 00:21</span></li>
+          <li class="fact">Новый пациент<span class="fact-src">before call</span></li>
+        </ul></section>
+      <section><h2 class="rail-title">Call</h2>
+        <dl class="kv"><dt>Number</dt><dd class="num">+49 30 2345 678</dd><dt>Model</dt><dd>2.1-mini</dd><dt>Recording</dt><dd>allowed</dd></dl></section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================
+     LIVE — ask_owner: question pending, owner answering
+     ============================================================ -->
+<section class="screen live" id="ask" data-nav="" data-live hidden>
+  <header class="call-header">
+    <span class="status status--live"><span class="status-dot"></span>In call</span>
+    <span class="call-timer">00:55</span>
+    <span class="call-cost">≈ $0.15</span>
+    <span class="chip chip--ok"><svg class="icon" style="width:13px;height:13px"><use href="#i-rec"/></svg>Recording</span>
+    <span class="call-number">+49 30 2345 678</span>
+    <button class="btn btn--danger"><svg class="icon icon--hangup"><use href="#i-phone"/></svg>Hang up <kbd>H</kbd></button>
+  </header>
+  <div class="live-main">
+    <div class="live-column">
+      <div></div>
+      <div class="transcript"><div class="transcript-inner">
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>00:26</time></div><div class="line-body">
+          <p class="tr" lang="ru">Нет, он придёт впервые. Кстати, в среду утром ему тоже удобно.</p>
+          <p class="orig" lang="de">Nein, er käme zum ersten Mal. Mittwochvormittag ginge übrigens auch.</p></div></div>
+
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>00:31</time></div><div class="line-body">
+          <p class="tr" lang="ru">В среду, к сожалению, всё занято. В четверг в полчетвёртого у меня ещё есть окно.</p>
+          <p class="orig" lang="de">Mittwoch ist leider voll. Donnerstag um halb vier hätte ich noch etwas frei.</p></div></div>
+
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>00:37</time></div><div class="line-body">
+          <p class="tr" lang="ru">Четверг, 15:30 — отлично подходит.</p>
+          <p class="orig" lang="de">Donnerstag, 15:30 Uhr, passt sehr gut.</p></div></div>
+
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>00:40</time></div><div class="line-body">
+          <p class="tr" lang="ru">Хорошо. Тогда мне ещё нужны дата рождения и больничная касса.</p>
+          <p class="orig" lang="de">Gut. Dann brauche ich noch das Geburtsdatum und die Krankenkasse.</p></div></div>
+
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>00:45</time></div><div class="line-body">
+          <p class="tr" lang="ru">Он застрахован в Techniker Krankenkasse. Дату рождения я сейчас уточню, минутку.</p>
+          <p class="orig" lang="de">Er ist bei der Techniker Krankenkasse versichert. Das Geburtsdatum kläre ich kurz, einen Moment bitte.</p></div></div>
+
+        <div class="line line--event is-ask"><div class="line-meta"><time>00:49</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-ask"/></svg>Bot asks you: <span lang="ru">Какая у вас дата рождения?</span></p></div></div>
+
+        <!-- German arrived, Russian still pending -->
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>00:51</time></div><div class="line-body">
+          <p class="tr" lang="ru"><span class="pending" aria-label="translating"><i></i><i></i><i></i></span></p>
+          <p class="orig is-partial" lang="de">Kein Problem, ich trage</p></div></div>
+      </div></div>
+      <div class="dock"><div class="dock-inner">
+        <div class="ask-card is-listening" role="alert">
+          <div class="ask-timer"><div class="ask-timer-bar" style="--left:77%"></div></div>
+          <div class="ask-head">
+            <span class="ask-label">Bot asks you</span>
+            <span class="ask-countdown">Bot offers a callback in <span class="num">0:46</span></span>
+          </div>
+          <p class="ask-question" lang="ru">Какая у вас дата рождения? Практика спрашивает для записи.</p>
+          <div class="ask-mic">
+            <span class="meter is-active"><i style="--h:8px"></i><i style="--h:14px"></i><i style="--h:10px"></i><i style="--h:15px"></i><i style="--h:7px"></i></span>
+            <span>Listening…</span>
+            <span class="ask-partial is-partial" lang="ru">двенадцатое марта восемьдесят</span>
+          </div>
+        </div>
+        <div class="dock-bar">
+          <div class="mic is-on"><button class="icon-btn" aria-pressed="false" title="Mute mic (M)"><svg class="icon"><use href="#i-mic"/></svg></button><span class="mic-state">Answer by voice, in Russian</span></div>
+          <div class="voices">
+            <label class="voice">Callee <input type="range" value="100"></label>
+            <label class="voice">Bot <input type="range" value="60"></label>
+            <button class="btn toggle" aria-pressed="false"><svg class="icon"><use href="#i-volume"/></svg>Interpreter <kbd>I</kbd></button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <aside class="rail">
+      <section><h2 class="rail-title">Task</h2><p class="rail-task is-clamped" lang="ru">Запишись к терапевту, доктору Вебер (Hausärztin). У меня уже две недели кашель.
+Подходит любой слот со вторника по четверг после 14:00.
+Страховка — Techniker Krankenkasse (gesetzlich).</p></section>
+      <section><h2 class="rail-title">Facts the bot has</h2>
+        <ul class="facts" lang="ru">
+          <li class="fact">В среду утром тоже можно<span class="fact-orig" lang="de">Herr Iwanow könnte auch am Mittwochvormittag kommen.</span><span class="fact-src">you · 00:21</span></li>
+          <li class="fact">Новый пациент<span class="fact-src">before call</span></li>
+        </ul></section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================
+     LIVE — answer passed
+     ============================================================ -->
+<section class="screen live" id="answered" data-nav="" data-live hidden>
+  <header class="call-header">
+    <span class="status status--live"><span class="status-dot"></span>In call</span>
+    <span class="call-timer">01:02</span>
+    <span class="call-cost">≈ $0.17</span>
+    <span class="chip chip--ok"><svg class="icon" style="width:13px;height:13px"><use href="#i-rec"/></svg>Recording</span>
+    <span class="call-number">+49 30 2345 678</span>
+    <button class="btn btn--danger"><svg class="icon icon--hangup"><use href="#i-phone"/></svg>Hang up <kbd>H</kbd></button>
+  </header>
+  <div class="live-main">
+    <div class="live-column">
+      <div></div>
+      <div class="transcript"><div class="transcript-inner">
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>00:45</time></div><div class="line-body">
+          <p class="tr" lang="ru">Он застрахован в Techniker Krankenkasse. Дату рождения я сейчас уточню, минутку.</p>
+          <p class="orig" lang="de">Er ist bei der Techniker Krankenkasse versichert. Das Geburtsdatum kläre ich kurz, einen Moment bitte.</p></div></div>
+
+        <div class="line line--event is-ask"><div class="line-meta"><time>00:49</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-ask"/></svg>Bot asks you: <span lang="ru">Какая у вас дата рождения?</span></p></div></div>
+
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>00:51</time></div><div class="line-body">
+          <p class="tr" lang="ru">Без проблем, я пока внесу запись.</p>
+          <p class="orig" lang="de">Kein Problem, ich trage den Termin schon mal ein.</p></div></div>
+
+        <div class="line line--you"><div class="line-meta"><span class="speaker">You</span><time>00:54</time></div><div class="line-body">
+          <p class="tr" lang="ru">Двенадцатое марта восемьдесят пятого.</p>
+          <div class="handoff"><span class="handoff-label"><svg class="icon"><use href="#i-check"/></svg>Passed to bot</span><p class="handoff-orig" lang="de">Geburtsdatum: 12. März 1985</p></div></div></div>
+
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>00:57</time></div><div class="line-body">
+          <p class="tr" lang="ru">Дата рождения — двенадцатое марта восемьдесят пятого года.</p>
+          <p class="orig" lang="de">Das Geburtsdatum ist der zwölfte März neunzehnhundertfünfundachtzig.</p></div></div>
+
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>01:00</time></div><div class="line-body">
+          <p class="tr is-partial" lang="ru">Отлично. Тогда</p>
+          <p class="orig is-partial" lang="de">Perfekt. Dann Donnerstag, der neunzehnte, um</p></div></div>
+      </div></div>
+      <div class="dock"><div class="dock-inner">
+        <div class="ask-card is-resolved">
+          <div class="ask-head">
+            <span class="ask-label">Answered</span>
+            <span class="ask-countdown">in 7 s</span>
+          </div>
+          <p class="ask-question" lang="ru">Какая у вас дата рождения? Практика спрашивает для записи.</p>
+          <div class="ask-mic">
+            <span class="handoff-label"><svg class="icon"><use href="#i-check"/></svg>Passed to bot</span>
+            <span class="ask-partial" lang="de">Geburtsdatum: 12. März 1985</span>
+          </div>
+        </div>
+        <div class="dock-bar">
+          <div class="mic is-on"><button class="icon-btn" aria-pressed="false" title="Mute mic (M)"><svg class="icon"><use href="#i-mic"/></svg></button><span class="meter is-idle"><i></i><i></i><i></i><i></i><i></i></span><span class="mic-state">Mic on — speak anytime to brief the bot</span><kbd>M</kbd></div>
+          <div class="voices">
+            <label class="voice">Callee <input type="range" value="100"></label>
+            <label class="voice">Bot <input type="range" value="60"></label>
+            <button class="btn toggle" aria-pressed="false"><svg class="icon"><use href="#i-volume"/></svg>Interpreter <kbd>I</kbd></button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <aside class="rail">
+      <section><h2 class="rail-title">Task</h2><p class="rail-task is-clamped" lang="ru">Запишись к терапевту, доктору Вебер (Hausärztin). У меня уже две недели кашель.
+Подходит любой слот со вторника по четверг после 14:00.
+Страховка — Techniker Krankenkasse (gesetzlich).</p></section>
+      <section><h2 class="rail-title">Facts the bot has</h2>
+        <ul class="facts" lang="ru">
+          <li class="fact is-new">Дата рождения: 12.03.1985<span class="fact-orig" lang="de">Geburtsdatum: 12. März 1985</span><span class="fact-src">you · 00:54 · answer</span></li>
+          <li class="fact">В среду утром тоже можно<span class="fact-orig" lang="de">Herr Iwanow könnte auch am Mittwochvormittag kommen.</span><span class="fact-src">you · 00:21</span></li>
+          <li class="fact">Новый пациент<span class="fact-src">before call</span></li>
+        </ul></section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================
+     LIVE — ended, summary ready
+     ============================================================ -->
+<section class="screen live" id="ended" data-nav="" hidden>
+  <header class="call-header">
+    <span class="status status--ended"><span class="status-dot"></span>Ended</span>
+    <span class="call-timer">01:31</span>
+    <span class="call-cost">$0.26</span>
+    <span class="chip chip--ok"><svg class="icon" style="width:13px;height:13px"><use href="#i-rec"/></svg>Recorded</span>
+    <span class="call-number">+49 30 2345 678</span>
+  </header>
+  <div class="live-main">
+    <div class="live-column">
+      <div></div>
+      <div class="transcript"><div class="transcript-inner">
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>01:00</time></div><div class="line-body">
+          <p class="tr" lang="ru">Отлично. Тогда четверг, девятнадцатое, в 15:30. Пусть возьмёт с собой страховую карту.</p>
+          <p class="orig" lang="de">Perfekt. Dann Donnerstag, der neunzehnte, um 15:30 Uhr. Bitte die Versichertenkarte mitbringen.</p></div></div>
+
+        <div class="line line--you is-not-passed"><div class="line-meta"><span class="speaker">You</span><time>01:05</time></div><div class="line-body">
+          <p class="tr" lang="ru">Так, отлично.</p>
+          <p class="not-passed">Not passed to the bot</p></div></div>
+
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>01:08</time></div><div class="line-body">
+          <p class="tr" lang="ru">Большое спасибо! Не могли бы вы прислать подтверждение по SMS на этот номер? По телефону господину Иванову дозвониться трудно.</p>
+          <p class="orig" lang="de">Vielen Dank! Könnten Sie die Bestätigung bitte per SMS an diese Nummer schicken? Herr Iwanow ist telefonisch schwer erreichbar.</p></div></div>
+
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>01:18</time></div><div class="line-body">
+          <p class="tr" lang="ru">Да, сделаем. До свидания!</p>
+          <p class="orig" lang="de">Ja, machen wir. Auf Wiederhören!</p></div></div>
+
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>01:21</time></div><div class="line-body">
+          <p class="tr" lang="ru">Спасибо, до свидания!</p>
+          <p class="orig" lang="de">Vielen Dank, auf Wiederhören!</p></div></div>
+
+        <div class="line line--event"><div class="line-meta"><time>01:24</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-tool"/></svg><code>end_call</code> · appointment booked</p></div></div>
+        <div class="line line--event"><div class="line-meta"><time>01:31</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-phone"/></svg>Call ended · 1:31</p></div></div>
+      </div></div>
+      <div class="dock"><div class="dock-inner">
+        <div class="after-call">
+          <div class="after-call-head"><span class="badge badge--ok">Done</span><span class="after-call-title">Summary</span><span class="muted num" style="margin-left:auto;font-size:12.5px">1:31 · $0.26</span></div>
+          <p class="after-call-summary" lang="ru">Записали к доктору Вебер на четверг, 19 декабря, 15:30 — первичный приём. Взять карту Techniker Krankenkasse. Подтверждение придёт по SMS.</p>
+          <div class="after-call-actions">
+            <a class="btn btn--primary" href="#detail">Open in history</a>
+            <a class="btn" href="#callback"><svg class="icon"><use href="#i-phone"/></svg>Call back</a>
+            <a class="btn btn--ghost" href="#new">New call</a>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <aside class="rail">
+      <section><h2 class="rail-title">Facts the bot had</h2>
+        <ul class="facts" lang="ru">
+          <li class="fact">Дата рождения: 12.03.1985<span class="fact-src">you · 00:54 · answer</span></li>
+          <li class="fact">В среду утром тоже можно<span class="fact-src">you · 00:21</span></li>
+          <li class="fact">Новый пациент<span class="fact-src">before call</span></li>
+        </ul></section>
+      <section><h2 class="rail-title">Cost</h2>
+        <dl class="kv"><dt>Twilio</dt><dd class="num">$0.06</dd><dt>Call model</dt><dd class="num">$0.07</dd><dt>Interpreter ×2</dt><dd class="num">$0.10</dd><dt>German text</dt><dd class="num">$0.03</dd><dt>Total</dt><dd class="num"><b>$0.26</b></dd></dl></section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================
+     LIVE — no answer (same pattern for Busy / Failed)
+     ============================================================ -->
+<section class="screen live" id="noanswer" data-nav="" hidden>
+  <header class="call-header">
+    <span class="status status--failed"><span class="status-dot"></span>No answer</span>
+    <span class="call-cost num">$0.00</span>
+    <span class="call-number">+49 351 8765 430</span>
+  </header>
+  <div class="live-main">
+    <div class="live-column">
+      <div></div>
+      <div class="transcript"><div class="transcript-inner">
+        <div class="line line--event"><div class="line-meta"><time>11:20</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-phone"/></svg>Dialing +49 351 8765 430</p></div></div>
+        <div class="line line--event"><div class="line-meta"><time>11:20</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-dot"/></svg>Ringing</p></div></div>
+        <div class="line line--event is-error"><div class="line-meta"><time>11:21</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-alert"/></svg>No answer after 45 s</p></div></div>
+      </div></div>
+      <div class="dock"><div class="dock-inner">
+        <div class="after-call">
+          <div class="after-call-head"><span class="badge badge--danger">No answer</span><span class="after-call-title">Nobody picked up</span></div>
+          <p class="after-call-summary muted">Rang for 45 s. Nothing was charged. Busy and failed calls end the same way; a failed call shows Twilio's reason, e.g. <span class="num">13227</span> “Germany not enabled in Geo Permissions”.</p>
+          <div class="after-call-actions">
+            <button class="btn btn--call"><svg class="icon"><use href="#i-phone"/></svg>Retry</button>
+            <a class="btn" href="#new">Edit task</a>
+            <a class="btn btn--ghost" href="#history">History</a>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <aside class="rail">
+      <section><h2 class="rail-title">Task</h2><p class="rail-task" lang="ru">Верни роутер Telekom: узнай адрес для отправки и номер возврата.</p></section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================
+     LIVE — OpenAI connection lost mid-call
+     ============================================================ -->
+<section class="screen live" id="disconnected" data-nav="" data-live hidden>
+  <header class="call-header">
+    <span class="status status--live"><span class="status-dot"></span>In call</span>
+    <span class="call-timer">00:38</span>
+    <span class="call-cost">≈ $0.10</span>
+    <span class="chip chip--ok"><svg class="icon" style="width:13px;height:13px"><use href="#i-rec"/></svg>Recording</span>
+    <span class="call-number">+49 30 2345 678</span>
+    <button class="btn btn--danger btn--emphasis"><svg class="icon icon--hangup"><use href="#i-phone"/></svg>Hang up <kbd>H</kbd></button>
+  </header>
+  <div class="live-main">
+    <div class="live-column">
+      <div class="live-banner">
+        <div class="notice notice--danger" role="alert">
+          <svg class="icon"><use href="#i-alert"/></svg>
+          <div><div class="notice-title">OpenAI connection lost — reconnecting (2 of 3)</div>The callee hears silence. If this doesn't recover in a few seconds, hang up and call back.</div>
+        </div>
+      </div>
+      <div class="transcript"><div class="transcript-inner">
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><time>00:26</time></div><div class="line-body">
+          <p class="tr" lang="ru">Нет, он придёт впервые. Кстати, в среду утром ему тоже удобно.</p>
+          <p class="orig" lang="de">Nein, er käme zum ersten Mal. Mittwochvormittag ginge übrigens auch.</p></div></div>
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><time>00:31</time></div><div class="line-body">
+          <p class="tr" lang="ru">В среду, к сожалению, всё занято. В четверг в полчетвёртого у меня ещё есть окно.</p>
+          <p class="orig" lang="de">Mittwoch ist leider voll. Donnerstag um halb vier hätte ich noch etwas frei.</p></div></div>
+        <div class="line line--event is-error"><div class="line-meta"><time>00:36</time></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-alert"/></svg>Connection to OpenAI lost</p></div></div>
+      </div></div>
+      <div class="dock"><div class="dock-inner"><div class="dock-bar">
+        <div class="mic is-lost"><button class="icon-btn" title="Mic (M)"><svg class="icon"><use href="#i-mic-off"/></svg></button><span class="mic-state">Your voice isn't reaching the bot</span></div>
+        <div class="voices">
+          <label class="voice">Callee <input type="range" value="100"></label>
+          <label class="voice">Bot <input type="range" value="60"></label>
+          <button class="btn toggle" aria-pressed="false"><svg class="icon"><use href="#i-volume"/></svg>Interpreter <kbd>I</kbd></button>
+        </div>
+      </div></div></div>
+    </div>
+    <aside class="rail">
+      <section><h2 class="rail-title">Task</h2><p class="rail-task is-clamped" lang="ru">Запишись к терапевту, доктору Вебер (Hausärztin). У меня уже две недели кашель.
+Подходит любой слот со вторника по четверг после 14:00.</p></section>
+      <section><h2 class="rail-title">Sessions</h2>
+        <dl class="kv"><dt>Bot</dt><dd style="color:var(--danger)">reconnecting</dd><dt>Interpreter</dt><dd style="color:var(--danger)">reconnecting</dd><dt>Assistant</dt><dd style="color:var(--danger)">reconnecting</dd><dt>Phone line</dt><dd style="color:var(--ok)">connected</dd></dl></section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============================================================
+     HISTORY — list
+     ============================================================ -->
+<section class="screen" id="history" data-nav="history" hidden>
+  <div class="page page--wide">
+    <div class="page-head">
+      <h1 class="page-title">History</h1>
+      <label class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" placeholder="Search number, task, summary"><kbd>/</kbd></label>
+    </div>
+    <ol class="call-list">
+      <li class="day-label">Today</li>
+      <li><a class="call-row" href="#detail">
+        <time class="call-row-time">14:02</time>
+        <div><div class="call-row-title"><span class="num">+49 30 2345 678</span><span class="call-row-task" lang="ru">Запишись к терапевту, доктору Вебер</span></div>
+          <p class="call-row-summary" lang="ru">Записали к доктору Вебер на четверг, 19 декабря, 15:30 — первичный приём. Взять карту Techniker Krankenkasse. Подтверждение придёт по SMS.</p></div>
+        <div class="call-row-meta"><span class="badge badge--ok">Done</span><span class="num">1:31 · $0.26</span></div>
+      </a></li>
+      <li><a class="call-row" href="#noanswer">
+        <time class="call-row-time">11:20</time>
+        <div><div class="call-row-title"><span class="num">+49 351 8765 430</span><span class="call-row-task" lang="ru">Верни роутер Telekom</span></div>
+          <p class="call-row-summary">Nobody picked up.</p></div>
+        <div class="call-row-meta"><span class="badge badge--danger">No answer</span><span class="num">0:00 · $0.00</span></div>
+      </a></li>
+      <li class="day-label">Yesterday</li>
+      <li><a class="call-row" href="#detail">
+        <time class="call-row-time">16:40</time>
+        <div><div class="call-row-title"><span class="num">+49 89 4455 660</span><span class="call-row-task" lang="ru">Узнай статус заявления в Bürgeramt</span></div>
+          <p class="call-row-summary" lang="ru">Заявление в обработке. Не хватает справки о прописке (Meldebescheinigung). Обещали перезвонить до пятницы.</p></div>
+        <div class="call-row-meta"><span class="badge badge--warn">Follow-up</span><span class="num">6:10 · $0.97</span></div>
+      </a></li>
+      <li class="day-label">12 Dec</li>
+      <li><a class="call-row" href="#detail">
+        <time class="call-row-time">10:05</time>
+        <div><div class="call-row-title"><span class="num">+49 40 3322 110</span><span class="call-row-task" lang="ru">Перенеси доставку IKEA на следующую неделю</span></div>
+          <p class="call-row-summary" lang="ru">Доставку перенесли на 16 декабря, окно 8–12. Номер заказа подтвердили, письмо придёт на e-mail.</p></div>
+        <div class="call-row-meta"><span class="badge badge--ok">Done</span><span class="num">2:58 · $0.39</span></div>
+      </a></li>
+      <li><a class="call-row" href="#detail">
+        <time class="call-row-time">09:41</time>
+        <div><div class="call-row-title"><span class="num">+49 40 3322 110</span><span class="call-row-task" lang="ru">Перенеси доставку IKEA на следующую неделю</span></div>
+          <p class="call-row-summary">Line busy.</p></div>
+        <div class="call-row-meta"><span class="badge">Busy</span><span class="num">0:00 · $0.00</span></div>
+      </a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================
+     HISTORY — empty
+     ============================================================ -->
+<section class="screen" id="empty" data-nav="history" hidden>
+  <div class="page page--wide">
+    <div class="page-head"><h1 class="page-title">History</h1></div>
+    <div class="empty">
+      <p class="empty-title">No calls yet</p>
+      <p>Calls you place show up here with a Russian summary, transcript and recording.</p>
+      <a class="btn btn--call" href="#new"><svg class="icon"><use href="#i-phone"/></svg>New call</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CALL DETAIL
+     ============================================================ -->
+<section class="screen" id="detail" data-nav="history" hidden>
+  <div class="detail">
+    <div>
+      <a class="back" href="#history"><svg class="icon"><use href="#i-back"/></svg>History</a>
+      <div class="detail-head">
+        <div>
+          <h1 class="detail-number">+49 30 2345 678</h1>
+          <div class="detail-meta"><span>Today, 14:02</span><span class="num">1:31</span><span class="num">$0.26</span><span class="badge badge--ok">Done</span><span>Recording allowed</span></div>
+        </div>
+        <a class="btn btn--call" href="#callback"><svg class="icon"><use href="#i-phone"/></svg>Call back</a>
+      </div>
+
+      <div class="summary-card"><p lang="ru">Записали к доктору Вебер на четверг, 19 декабря, 15:30 — первичный приём. Взять карту Techniker Krankenkasse. Подтверждение придёт по SMS.</p></div>
+
+      <div class="player">
+        <button class="player-play" title="Play (Space)"><svg class="icon icon--fill"><use href="#i-play"/></svg></button>
+        <div class="scrub" style="--pos:62%"><div class="scrub-track"><div class="scrub-fill"></div><div class="scrub-knob"></div></div></div>
+        <span class="player-time">0:57 / 1:31</span>
+      </div>
+      <div class="player-foot">
+        <div class="segmented" role="group" aria-label="Track">
+          <button aria-pressed="true">Mix</button><button aria-pressed="false">Callee</button><button aria-pressed="false">Bot</button><button aria-pressed="false">You</button>
+        </div>
+        <span>Mix is stereo: callee left, bot right</span>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Transcript</h2>
+        <div class="segmented" role="group" aria-label="Languages"><button aria-pressed="true">Both</button><button aria-pressed="false">Russian</button><button aria-pressed="false">German</button></div>
+      </div>
+      <div class="transcript"><div class="transcript-inner">
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><a class="ts" href="#t=1">00:01</a></div><div class="line-body">
+          <p class="tr" lang="ru">Практика доктора Вебер, у телефона Зоммер, добрый день.</p>
+          <p class="orig" lang="de">Praxis Dr. Weber, Sommer am Apparat, guten Tag.</p></div></div>
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><a class="ts" href="#t=4">00:04</a></div><div class="line-body">
+          <p class="tr" lang="ru">Добрый день! Я ИИ-ассистент и звоню от имени господина Алексея Иванова. Вы не против, если разговор будет записан?</p>
+          <p class="orig" lang="de">Guten Tag! Ich bin ein KI-Assistent und rufe im Auftrag von Herrn Alexei Iwanow an. Ist es in Ordnung, wenn das Gespräch aufgezeichnet wird?</p></div></div>
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><a class="ts" href="#t=11">00:11</a></div><div class="line-body">
+          <p class="tr" lang="ru">Да, это нормально.</p>
+          <p class="orig" lang="de">Ja, das ist in Ordnung.</p></div></div>
+        <div class="line line--event"><div class="line-meta"><span class="ts">00:12</span></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-rec"/></svg>Recording consent: yes</p></div></div>
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><a class="ts" href="#t=13">00:13</a></div><div class="line-body">
+          <p class="tr" lang="ru">Господин Иванов хотел бы записаться к доктору Вебер. У него уже две недели кашель. Лучше всего — со вторника по четверг после 14 часов.</p>
+          <p class="orig" lang="de">Herr Iwanow möchte gern einen Termin bei Frau Dr. Weber. Er hat seit zwei Wochen Husten. Am besten Dienstag bis Donnerstag ab 14 Uhr.</p></div></div>
+        <div class="line line--you"><div class="line-meta"><span class="speaker">You</span><a class="ts" href="#t=21">00:21</a></div><div class="line-body">
+          <p class="tr" lang="ru">Скажи, что в среду утром я тоже могу.</p>
+          <div class="handoff"><span class="handoff-label"><svg class="icon"><use href="#i-check"/></svg>Passed to bot</span><p class="handoff-orig" lang="de">Herr Iwanow könnte auch am Mittwochvormittag kommen.</p></div></div></div>
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><a class="ts" href="#t=23">00:23</a></div><div class="line-body">
+          <p class="tr" lang="ru">Господин Иванов уже наш пациент?</p>
+          <p class="orig" lang="de">Ist Herr Iwanow schon Patient bei uns?</p></div></div>
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><a class="ts" href="#t=26">00:26</a></div><div class="line-body">
+          <p class="tr" lang="ru">Нет, он придёт впервые. Кстати, в среду утром ему тоже удобно.</p>
+          <p class="orig" lang="de">Nein, er käme zum ersten Mal. Mittwochvormittag ginge übrigens auch.</p></div></div>
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><a class="ts" href="#t=31">00:31</a></div><div class="line-body">
+          <p class="tr" lang="ru">В среду, к сожалению, всё занято. В четверг в полчетвёртого у меня ещё есть окно.</p>
+          <p class="orig" lang="de">Mittwoch ist leider voll. Donnerstag um halb vier hätte ich noch etwas frei.</p></div></div>
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><a class="ts" href="#t=37">00:37</a></div><div class="line-body">
+          <p class="tr" lang="ru">Четверг, 15:30 — отлично подходит.</p>
+          <p class="orig" lang="de">Donnerstag, 15:30 Uhr, passt sehr gut.</p></div></div>
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><a class="ts" href="#t=40">00:40</a></div><div class="line-body">
+          <p class="tr" lang="ru">Хорошо. Тогда мне ещё нужны дата рождения и больничная касса.</p>
+          <p class="orig" lang="de">Gut. Dann brauche ich noch das Geburtsdatum und die Krankenkasse.</p></div></div>
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><a class="ts" href="#t=45">00:45</a></div><div class="line-body">
+          <p class="tr" lang="ru">Он застрахован в Techniker Krankenkasse. Дату рождения я сейчас уточню, минутку.</p>
+          <p class="orig" lang="de">Er ist bei der Techniker Krankenkasse versichert. Das Geburtsdatum kläre ich kurz, einen Moment bitte.</p></div></div>
+        <div class="line line--event is-ask"><div class="line-meta"><span class="ts">00:49</span></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-ask"/></svg>Bot asked you: <span lang="ru">Какая у вас дата рождения?</span> · answered in 7 s</p></div></div>
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><a class="ts" href="#t=51">00:51</a></div><div class="line-body">
+          <p class="tr" lang="ru">Без проблем, я пока внесу запись.</p>
+          <p class="orig" lang="de">Kein Problem, ich trage den Termin schon mal ein.</p></div></div>
+        <div class="line line--you"><div class="line-meta"><span class="speaker">You</span><a class="ts" href="#t=54">00:54</a></div><div class="line-body">
+          <p class="tr" lang="ru">Двенадцатое марта восемьдесят пятого.</p>
+          <div class="handoff"><span class="handoff-label"><svg class="icon"><use href="#i-check"/></svg>Passed to bot</span><p class="handoff-orig" lang="de">Geburtsdatum: 12. März 1985</p></div></div></div>
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><a class="ts" href="#t=57">00:57</a></div><div class="line-body">
+          <p class="tr" lang="ru">Дата рождения — двенадцатое марта восемьдесят пятого года.</p>
+          <p class="orig" lang="de">Das Geburtsdatum ist der zwölfte März neunzehnhundertfünfundachtzig.</p></div></div>
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><a class="ts" href="#t=60">01:00</a></div><div class="line-body">
+          <p class="tr" lang="ru">Отлично. Тогда четверг, девятнадцатое, в 15:30. Пусть возьмёт с собой страховую карту.</p>
+          <p class="orig" lang="de">Perfekt. Dann Donnerstag, der neunzehnte, um 15:30 Uhr. Bitte die Versichertenkarte mitbringen.</p></div></div>
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><a class="ts" href="#t=68">01:08</a></div><div class="line-body">
+          <p class="tr" lang="ru">Большое спасибо! Не могли бы вы прислать подтверждение по SMS на этот номер? По телефону господину Иванову дозвониться трудно.</p>
+          <p class="orig" lang="de">Vielen Dank! Könnten Sie die Bestätigung bitte per SMS an diese Nummer schicken? Herr Iwanow ist telefonisch schwer erreichbar.</p></div></div>
+        <div class="line line--callee"><div class="line-meta"><span class="speaker">Callee</span><a class="ts" href="#t=78">01:18</a></div><div class="line-body">
+          <p class="tr" lang="ru">Да, сделаем. До свидания!</p>
+          <p class="orig" lang="de">Ja, machen wir. Auf Wiederhören!</p></div></div>
+        <div class="line line--bot"><div class="line-meta"><span class="speaker">Bot</span><a class="ts" href="#t=81">01:21</a></div><div class="line-body">
+          <p class="tr" lang="ru">Спасибо, до свидания!</p>
+          <p class="orig" lang="de">Vielen Dank, auf Wiederhören!</p></div></div>
+        <div class="line line--event"><div class="line-meta"><span class="ts">01:24</span></div><div class="line-body"><p class="event"><svg class="icon"><use href="#i-tool"/></svg><code>end_call</code> · appointment booked</p></div></div>
+      </div></div>
+    </div>
+
+    <aside class="stack" style="gap:24px">
+      <section><h2 class="rail-title">Task</h2><p class="rail-task" lang="ru">Запишись к терапевту, доктору Вебер (Hausärztin). У меня уже две недели кашель.
+Подходит любой слот со вторника по четверг после 14:00.
+Страховка — Techniker Krankenkasse (gesetzlich).</p></section>
+      <section><h2 class="rail-title">Facts passed to the bot</h2>
+        <ul class="facts" lang="ru">
+          <li class="fact">Дата рождения: 12.03.1985<span class="fact-orig" lang="de">Geburtsdatum: 12. März 1985</span><span class="fact-src">you · 00:54 · answer</span></li>
+          <li class="fact">В среду утром тоже можно<span class="fact-orig" lang="de">Herr Iwanow könnte auch am Mittwochvormittag kommen.</span><span class="fact-src">you · 00:21</span></li>
+          <li class="fact">Новый пациент<span class="fact-src">before call</span></li>
+        </ul></section>
+      <section><h2 class="rail-title">Cost</h2>
+        <dl class="kv"><dt>Twilio</dt><dd class="num">$0.06</dd><dt>Call model</dt><dd class="num">$0.07</dd><dt>Interpreter ×2</dt><dd class="num">$0.10</dd><dt>German text</dt><dd class="num">$0.03</dd><dt>Total</dt><dd class="num"><b>$0.26</b></dd></dl></section>
+    </aside>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<script>
+// Mockup-only: switch screens and theme.
+const screens = [...document.querySelectorAll('.screen')];
+function show(id) {
+  const target = screens.find(s => s.id === id) || screens[0];
+  screens.forEach(s => { s.hidden = s !== target; });
+  document.querySelectorAll('.mock-nav [data-show]').forEach(b => b.setAttribute('aria-pressed', b.dataset.show === target.id));
+  document.querySelectorAll('.nav [data-nav]').forEach(a => {
+    if (a.dataset.nav === target.dataset.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  document.body.toggleAttribute('data-live', target.hasAttribute('data-live'));
+  target.querySelectorAll('.live .transcript').forEach(t => { t.style.scrollBehavior = 'auto'; t.scrollTop = t.scrollHeight; t.style.scrollBehavior = ''; });
+  if (location.hash.slice(1) !== target.id) history.replaceState(null, '', '#' + target.id);
+}
+document.querySelector('.mock-nav').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if ('show' in b.dataset) show(b.dataset.show);
+  if ('theme' in b.dataset) {
+    document.documentElement.style.colorScheme = b.dataset.theme;
+    document.querySelectorAll('.mock-nav [data-theme]').forEach(t => t.setAttribute('aria-pressed', t === b));
+  }
+});
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (screens.some(s => s.id === id)) show(id); });
+document.querySelector('.mock-nav [data-theme=""]').setAttribute('aria-pressed', 'true');
+show(location.hash.slice(1) || 'new');
+</script>
+</body>
+</html>
